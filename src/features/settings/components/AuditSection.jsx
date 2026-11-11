@@ -1,6 +1,6 @@
 import { Loader2, RefreshCw, Filter, X } from "lucide-react";
 import { ACTION_COLOR } from "../constants/settingsConstants.js";
-import { formatAuditAction, formatAuditDate, formatAuditRelated } from "../utils/settingsUtils.js";
+import { formatAuditAction, formatAuditDate, formatAuditDetails, formatAuditRelated } from "../utils/settingsUtils.js";
 import useAudit from "../hooks/useAudit.js";
 import { SectionCard, Toast } from "./BillingSection.jsx";
 
@@ -94,12 +94,17 @@ export default function AuditSection() {
                 <tr key={log.id} className="border-t border-gray-50 hover:bg-gray-50">
                   <td className="px-4 py-3 text-gray-400 text-xs">{log.id}</td>
                   <td className="px-4 py-3">
-                    <span className={`inline-block px-2.5 py-1 rounded-full text-xs font-bold ${colorClass}`}>
+                    <span className={`inline-block px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap ${colorClass}`}>
                       {formatAuditAction(log.action)}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-gray-700 font-medium">{log.performed_by_name || (log.performed_by ? `#${log.performed_by}` : "System")}</td>
-                  <td className="px-4 py-3 text-gray-500 text-xs">{formatAuditRelated(log) || "-"}</td>
+                  <td className="px-4 py-3 text-gray-700 font-medium whitespace-nowrap">{log.performed_by_name || (log.performed_by ? `#${log.performed_by}` : "System")}</td>
+                  <td className="px-4 py-3 text-gray-500 text-xs max-w-xs">
+                    <div>{formatAuditRelated(log) || "-"}</div>
+                    {formatAuditDetails(log.details) ? (
+                      <div className="text-gray-400 mt-0.5 break-words">{formatAuditDetails(log.details)}</div>
+                    ) : null}
+                  </td>
                   <td className="px-4 py-3 text-gray-500 text-xs whitespace-nowrap">{formatAuditDate(log.created_at)}</td>
                 </tr>
               );

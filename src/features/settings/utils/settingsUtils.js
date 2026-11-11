@@ -34,3 +34,19 @@ export function formatAuditRelated(log) {
     .filter(Boolean)
     .join(", ");
 }
+
+// AuditLog.Details is a free-form JSON object whose keys vary per action
+// (e.g. BROADCAST_INITIATED carries leg/round/radius_km/candidates_in_round/
+// notified_tailor_id - see broadcast_service.py's several _audit() call
+// sites). Previously the admin UI fetched this field but never rendered
+// it anywhere, so every entry of a given action looked identical with no
+// way to tell e.g. one broadcast round from another. Renders as a plain
+// "key: value, key: value" summary rather than hardcoding per-action field
+// names, since the key set differs by action and new actions/fields
+// shouldn't need a frontend change to show up.
+export function formatAuditDetails(details) {
+  if (!details || typeof details !== "object") return "";
+  return Object.entries(details)
+    .map(([key, value]) => `${key.replace(/_/g, " ")}: ${value}`)
+    .join(" · ");
+}

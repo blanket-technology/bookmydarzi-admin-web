@@ -56,7 +56,7 @@ export default function RolesSection() {
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-gray-600">
               <tr>
-                <th className="px-4 py-3 text-left font-semibold sticky left-0 bg-gray-50">Module</th>
+                <th className="px-4 py-3 text-left font-semibold sticky left-0 z-10 bg-gray-50 w-40 min-w-[10rem] whitespace-nowrap">Module</th>
                 {ALL_ROLES.map((role) => (
                   <th key={role} className={`px-4 py-3 text-center font-semibold whitespace-nowrap ${role === myRole ? "text-teal-700" : ""}`}>
                     {ROLE_LABELS[role]}
@@ -67,8 +67,12 @@ export default function RolesSection() {
             </thead>
             <tbody>
               {Object.values(MODULES).map((moduleKey, i) => (
-                <tr key={moduleKey} className={`border-t border-gray-50 ${i % 2 === 1 ? "bg-gray-50/40" : ""}`}>
-                  <td className="px-4 py-2.5 font-semibold text-gray-800 sticky left-0 bg-inherit">{MODULE_LABELS[moduleKey] ?? moduleKey}</td>
+                <tr key={moduleKey} className={`border-t border-gray-50 ${i % 2 === 1 ? "bg-gray-50/40" : "bg-white"}`}>
+                  <td
+                    className={`px-4 py-2.5 font-semibold text-gray-800 sticky left-0 z-10 w-40 min-w-[10rem] whitespace-nowrap ${i % 2 === 1 ? "bg-gray-50" : "bg-white"}`}
+                  >
+                    {MODULE_LABELS[moduleKey] ?? moduleKey}
+                  </td>
                   {ALL_ROLES.map((role) => {
                     const granted = Boolean(resolvePermissions(role)[moduleKey]);
                     return (
