@@ -1703,6 +1703,14 @@ export default function OrderFullDetailsPage() {
                   <Fact label="Total" value={order.AmountDisplay} emphasis />
                   <Fact label="Balance" value={order.RemainingAmountDisplay} emphasis={Number(order.RemainingAmount) > 0} />
                   <Fact label="Advance" value={order.BookingAmount ? formatCurrency(order.BookingAmount) : null} />
+                  <Fact
+                    label="Delivery"
+                    value={
+                      order.DeliveryCharge
+                        ? `${formatCurrency(order.DeliveryCharge)} (${order.DeliveryPriority ? order.DeliveryPriority[0].toUpperCase() + order.DeliveryPriority.slice(1) : "Priority"})`
+                        : null
+                    }
+                  />
                   <Fact label="Status" value={paymentStatusLabel(order.SettlementStatus || order.PaymentStatus)} />
                 </div>
                 <div className="mt-3 pt-3 border-t border-gray-100">
