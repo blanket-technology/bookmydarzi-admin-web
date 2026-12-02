@@ -7,6 +7,7 @@ import * as paymentService from "../services/paymentService.js";
 export const usePaymentStore = create((set, get) => ({
   orders: [],
   total: 0,
+  totalAmount: 0,
   loading: true,
   error: "",
   page: DEFAULT_PAGE,
@@ -30,6 +31,7 @@ export const usePaymentStore = create((set, get) => ({
       set({
         orders: data.orders || [],
         total: data.total || 0,
+        totalAmount: data.total_amount || 0,
         loading: false,
       });
     } catch (err) {

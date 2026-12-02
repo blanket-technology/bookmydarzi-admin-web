@@ -12,13 +12,14 @@ export default function OtpBoxInput({
   onChange,
   autoFocus = false,
   onComplete,
+  disabled = false,
 }) {
   const hiddenInputRef = useRef(null);
   const cellRefs = useRef([]);
 
   useEffect(() => {
-    if (autoFocus) hiddenInputRef.current?.focus();
-  }, [autoFocus]);
+    if (autoFocus && !disabled) hiddenInputRef.current?.focus();
+  }, [autoFocus, disabled]);
 
   useEffect(() => {
     if (value.length === length) onComplete?.();
@@ -58,17 +59,21 @@ export default function OtpBoxInput({
         value={value}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
-        className="absolute inset-0 w-full h-full opacity-0 cursor-text"
+        disabled={disabled}
+        className="absolute inset-0 w-full h-full opacity-0 cursor-text disabled:cursor-not-allowed"
         aria-label="Verification code"
       />
 
-      <div className="flex justify-between gap-2" onClick={focusHiddenInput}>
+      <div
+        className={`flex justify-between gap-2 ${disabled ? "opacity-50" : ""}`}
+        onClick={disabled ? undefined : focusHiddenInput}
+      >
         {digits.map((digit, i) => (
           <div
             key={i}
             ref={(el) => (cellRefs.current[i] = el)}
             className={`flex-1 h-12 rounded-lg border-2 flex items-center justify-center text-lg font-mono font-bold text-slate-800 transition-colors ${
-              i === activeIndex
+              i === activeIndex && !disabled
                 ? "border-teal-700 ring-2 ring-teal-700/20"
                 : digit
                   ? "border-teal-200 bg-teal-50/40"

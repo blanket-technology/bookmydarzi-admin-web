@@ -22,6 +22,8 @@ export default function useAdminLogin() {
   const otp = useLoginStore((s) => s.otp);
   const otpVerifying = useLoginStore((s) => s.otpVerifying);
   const resendCooldown = useLoginStore((s) => s.resendCooldown);
+  const otpExpiresIn = useLoginStore((s) => s.otpExpiresIn);
+  const otpExpired = useLoginStore((s) => s.otpExpired);
 
   const setEmail = useLoginStore((s) => s.setEmail);
   const setPassword = useLoginStore((s) => s.setPassword);
@@ -37,6 +39,7 @@ export default function useAdminLogin() {
   const resendOtp = useLoginStore((s) => s.resendOtp);
   const backToPassword = useLoginStore((s) => s.backToPassword);
   const tickResendCooldown = useLoginStore((s) => s.tickResendCooldown);
+  const tickOtpExpiry = useLoginStore((s) => s.tickOtpExpiry);
 
   useEffect(() => {
     if (error && errorRef.current) {
@@ -53,6 +56,12 @@ export default function useAdminLogin() {
     const t = setInterval(() => tickResendCooldown(), 1000);
     return () => clearInterval(t);
   }, [resendCooldown, tickResendCooldown]);
+
+  useEffect(() => {
+    if (otpExpiresIn <= 0) return;
+    const t = setInterval(() => tickOtpExpiry(), 1000);
+    return () => clearInterval(t);
+  }, [otpExpiresIn, tickOtpExpiry]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -100,6 +109,8 @@ export default function useAdminLogin() {
     otp,
     otpVerifying,
     resendCooldown,
+    otpExpiresIn,
+    otpExpired,
     greetingName,
     setEmail,
     setPassword,

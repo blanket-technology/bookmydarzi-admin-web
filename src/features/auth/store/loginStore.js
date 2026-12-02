@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { extractErrorMessage } from "../../../utils/formatters.js";
-import { DEFAULT_RESEND_COOLDOWN } from "../constants/authConstants.js";
+import { DEFAULT_OTP_EXPIRY_SECONDS, DEFAULT_RESEND_COOLDOWN } from "../constants/authConstants.js";
 import { ROLES } from "../../../constants/permissions.js";
 
 const STAFF_ROLES = new Set(Object.values(ROLES));
@@ -27,6 +27,16 @@ export const useLoginStore = create((set, get) => ({
   otp: "",
   otpVerifying: false,
   resendCooldown: 0,
+  // Bug fix: nothing on this screen previously tracked or displayed how
+  // much longer the OTP stays valid - the backend has always returned
+  // expires_in_seconds alongside cooldown_seconds on every OTP-issuing
+  // response (build_otp_response, otp_verification_service.py), it just
+  // wasn't read. otpExpiresIn counts down the same way resendCooldown
+  // already does; otpExpired flips once it hits 0 so the UI can show a
+  // clear "this code has expired" state instead of letting the user keep
+  // typing into a code the backend will reject anyway.
+  otpExpiresIn: 0,
+  otpExpired: false,
 
   setEmail: (email) => set({ email }),
   setPassword: (password) => set({ password }),
@@ -41,7 +51,14 @@ export const useLoginStore = create((set, get) => ({
   tickResendCooldown: () =>
     set((s) => ({ resendCooldown: Math.max(0, s.resendCooldown - 1) })),
 
-  backToPassword: () => set({ otpStage: false, otp: "", error: "" }),
+  tickOtpExpiry: () =>
+    set((s) => {
+      const next = Math.max(0, s.otpExpiresIn - 1);
+      return { otpExpiresIn: next, otpExpired: next === 0 };
+    }),
+
+  backToPassword: () =>
+    set({ otpStage: false, otp: "", error: "", otpExpiresIn: 0, otpExpired: false }),
 
   completeSession: async (data) => {
     // Tokens must be in sessionStorage before profile/permissions API calls -
@@ -73,6 +90,8 @@ export const useLoginStore = create((set, get) => ({
         set({
           otpStage: true,
           resendCooldown: response.data.cooldown_seconds ?? DEFAULT_RESEND_COOLDOWN,
+          otpExpiresIn: response.data.expires_in_seconds ?? DEFAULT_OTP_EXPIRY_SECONDS,
+          otpExpired: false,
           loading: false,
         });
         return { otpRequired: true };
@@ -111,7 +130,11 @@ export const useLoginStore = create((set, get) => ({
   },
 
   submitOtp: async () => {
-    const { email, otp } = get();
+    const { email, otp, otpExpired } = get();
+    if (otpExpired) {
+      set({ error: "This code has expired. Request a new one to continue." });
+      return { success: false };
+    }
     set({ otpVerifying: true, error: "" });
     try {
       const response = await verifyLoginOtp(email, otp);
@@ -134,7 +157,12 @@ export const useLoginStore = create((set, get) => ({
     set({ error: "" });
     try {
       const response = await resendLoginOtp(email);
-      set({ resendCooldown: response.data?.cooldown_seconds ?? DEFAULT_RESEND_COOLDOWN });
+      set({
+        resendCooldown: response.data?.cooldown_seconds ?? DEFAULT_RESEND_COOLDOWN,
+        otpExpiresIn: response.data?.expires_in_seconds ?? DEFAULT_OTP_EXPIRY_SECONDS,
+        otpExpired: false,
+        otp: "",
+      });
     } catch (err) {
       set({ error: extractErrorMessage(err) });
     }

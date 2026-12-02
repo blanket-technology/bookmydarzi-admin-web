@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlertCircle, Download, RefreshCw, Search, X, CheckCircle2, Clock, XCircle, Truck } from "lucide-react";
+import { AlertCircle, Download, RefreshCw, Search, X, CheckCircle2, Clock, XCircle, Truck, Wallet } from "lucide-react";
 import PageHeader from "../../../components/common/PageHeader.jsx";
 import Pagination from "../../../components/common/Pagination.jsx";
 import PaymentDetailModal from "../../../components/common/PaymentDetailModal.jsx";
@@ -9,7 +9,7 @@ import PaymentsTable from "../components/PaymentsTable.jsx";
 import { PAYMENT_STATUS_FILTER_OPTIONS, PAYMENT_STATUS_LABELS } from "../constants/paymentConstants.js";
 import usePayments from "../hooks/usePayments.js";
 import { exportPaymentsCsv } from "../services/paymentService.js";
-import { extractErrorMessage } from "../../../utils/formatters.js";
+import { extractErrorMessage, formatCurrency } from "../../../utils/formatters.js";
 
 // Group a raw payment/settlement status into the four states an ops team
 // scans for. Used by the KPI summary row (computed from the loaded rows -
@@ -22,8 +22,9 @@ function bucketOf(order) {
   return "pending";
 }
 
-function KpiCard({ icon: Icon, label, value, tone }) {
+function KpiCard({ icon: Icon, label, value, subvalue, tone }) {
   const tones = {
+    total: "text-teal-600 bg-teal-50 border-teal-100",
     paid: "text-emerald-600 bg-emerald-50 border-emerald-100",
     pending: "text-amber-600 bg-amber-50 border-amber-100",
     failed: "text-rose-600 bg-rose-50 border-rose-100",
@@ -37,6 +38,9 @@ function KpiCard({ icon: Icon, label, value, tone }) {
       <div className="min-w-0">
         <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">{label}</p>
         <p className="text-lg font-bold text-gray-800 leading-tight [font-variant-numeric:tabular-nums]">{value}</p>
+        {subvalue && (
+          <p className="text-[11px] font-semibold text-gray-400 leading-tight [font-variant-numeric:tabular-nums]">{subvalue}</p>
+        )}
       </div>
     </div>
   );
@@ -46,6 +50,7 @@ export default function PaymentsPage() {
   const {
     orders,
     total,
+    totalAmount,
     loading,
     error,
     page,
@@ -186,7 +191,22 @@ export default function PaymentsPage() {
         )}
 
         {!loading && (orders || []).length > 0 && (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
+            {/* Bug fix: there was no "Total Payment" card at all - the
+                other four were also silently scoped to the current page's
+                loaded rows (`orders`), not the overall filtered result
+                set, which already undercounts past page 1. This card (and
+                its amount subvalue) uses `total`/`totalAmount`, the real
+                fleet-wide figures the backend now returns alongside the
+                paginated `orders` array - same figures the pagination
+                control below already trusts for page count. */}
+            <KpiCard
+              icon={Wallet}
+              label="Total Payments"
+              value={total}
+              subvalue={formatCurrency(totalAmount)}
+              tone="total"
+            />
             <KpiCard icon={CheckCircle2} label={PAYMENT_STATUS_LABELS.fully_paid} value={counts.paid} tone="paid" />
             <KpiCard icon={Clock} label={PAYMENT_STATUS_LABELS.advance_pending} value={counts.pending} tone="pending" />
             <KpiCard icon={XCircle} label={PAYMENT_STATUS_LABELS.advance_failed} value={counts.failed} tone="failed" />

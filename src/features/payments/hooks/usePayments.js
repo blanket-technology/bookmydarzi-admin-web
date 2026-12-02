@@ -11,6 +11,7 @@ import { notifyError } from "../../../services/dialogService.js";
 export default function usePayments() {
   const orders = usePaymentStore((s) => s.orders);
   const total = usePaymentStore((s) => s.total);
+  const totalAmount = usePaymentStore((s) => s.totalAmount);
   const loading = usePaymentStore((s) => s.loading);
   const error = usePaymentStore((s) => s.error);
   const page = usePaymentStore((s) => s.page);
@@ -67,6 +68,7 @@ export default function usePayments() {
   return {
     orders,
     total,
+    totalAmount,
     loading,
     error,
     page,

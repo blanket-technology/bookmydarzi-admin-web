@@ -1,10 +1,18 @@
-import { Eye, EyeOff, AlertTriangle } from "lucide-react";
+import { Eye, EyeOff, AlertTriangle, Clock } from "lucide-react";
 import OtpBoxInput from "../../../components/common/OtpBoxInput.jsx";
 import Captcha from "../../../components/common/Captcha.jsx";
 import ForgotPasswordModal from "../../../components/common/ForgotPasswordModal.jsx";
 // logo.png lives in /public, so it's served at the site root (no bundler import).
 const logoImage = "/logo.png";
 import useAdminLogin from "../hooks/useAdminLogin.js";
+
+// MM:SS, e.g. 300 -> "05:00" - matches the "02:00 minutes" style the bug
+// report asked for.
+function formatCountdown(totalSeconds) {
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
 
 export default function AdminLoginPage() {
   const {
@@ -23,6 +31,8 @@ export default function AdminLoginPage() {
     otp,
     otpVerifying,
     resendCooldown,
+    otpExpiresIn,
+    otpExpired,
     greetingName,
     setEmail,
     setPassword,
@@ -59,6 +69,24 @@ export default function AdminLoginPage() {
                 </p>
               </div>
 
+              {/* Bug fix: no countdown previously existed for the OTP's
+                  own validity window (only the separate resend cooldown
+                  below did) - a user had no way to tell whether a code
+                  they were about to submit was still valid, or had
+                  already silently expired, until the backend rejected it
+                  with no context. */}
+              {!otpExpired ? (
+                <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                  <Clock size={13} />
+                  Code expires in <span className="font-semibold text-slate-700 tabular-nums">{formatCountdown(otpExpiresIn)}</span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-700">
+                  <Clock size={13} />
+                  This code has expired. Request a new one below.
+                </div>
+              )}
+
               {error && (
                 <div
                   ref={errorRef}
@@ -78,17 +106,18 @@ export default function AdminLoginPage() {
                   value={otp}
                   onChange={setOtp}
                   autoFocus
+                  disabled={otpExpired}
                   onComplete={() => {
-                    formRef.current?.requestSubmit();
+                    if (!otpExpired) formRef.current?.requestSubmit();
                   }}
                 />
               </div>
 
               <button
                 type="submit"
-                disabled={otpVerifying || otp.length !== 6}
+                disabled={otpVerifying || otp.length !== 6 || otpExpired}
                 className={`w-full py-3 rounded-xl font-semibold text-white shadow-lg transition ${
-                  otpVerifying || otp.length !== 6
+                  otpVerifying || otp.length !== 6 || otpExpired
                     ? "bg-slate-300 cursor-not-allowed"
                     : "bg-teal-700 hover:bg-teal-800 active:scale-[0.98]"
                 }`}
