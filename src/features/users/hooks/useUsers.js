@@ -46,21 +46,17 @@ export default function useUsers() {
 
   const activeRoleLabel = getActiveRoleLabel(roleFilter, ROLE_OPTIONS);
 
-  // Role breakdown across the current page - a quick at-a-glance strip
-  // (mirrors the Paid/Pending/Failed/COD KPI row on the Payments page), not
-  // a separate backend call, since users already carries every row's Role.
-  const roleCounts = users.reduce(
-    (acc, u) => {
-      const key = (u.Role || "").toLowerCase();
-      if (key === "user") acc.customer += 1;
-      else if (key === "tailor") acc.tailor += 1;
-      else if (key === "employee") acc.employee += 1;
-      else if (key === "admin" || key === "superadmin") acc.admin += 1;
-      if (!u.IsActive) acc.inactive += 1;
-      return acc;
-    },
-    { customer: 0, tailor: 0, employee: 0, admin: 0, inactive: 0 },
-  );
+  // Bug fix: this used to reduce over `users` - the current PAGE only,
+  // after the role/is_active filters had already narrowed it down -
+  // filtering the role dropdown to "Customer" made every other role's
+  // card read 0 even with real tailors/employees/admins in the system,
+  // since the API response no longer included any of them once the
+  // server-side role filter excluded them. role_counts is now a fresh,
+  // backend-computed aggregate (role/is_active-filter-independent, but
+  // still respecting search and the admin-peer-visibility restriction)
+  // returned alongside the paginated list - see profile_service.py's
+  // get_all_users for the full reasoning.
+  const roleCounts = data?.role_counts ?? { customer: 0, tailor: 0, employee: 0, admin: 0, inactive: 0 };
 
   const handleRefresh = () => refetch();
 

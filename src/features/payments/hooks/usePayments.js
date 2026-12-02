@@ -12,6 +12,7 @@ export default function usePayments() {
   const orders = usePaymentStore((s) => s.orders);
   const total = usePaymentStore((s) => s.total);
   const totalAmount = usePaymentStore((s) => s.totalAmount);
+  const paymentStatusCounts = usePaymentStore((s) => s.paymentStatusCounts);
   const loading = usePaymentStore((s) => s.loading);
   const error = usePaymentStore((s) => s.error);
   const page = usePaymentStore((s) => s.page);
@@ -69,6 +70,7 @@ export default function usePayments() {
     orders,
     total,
     totalAmount,
+    paymentStatusCounts,
     loading,
     error,
     page,

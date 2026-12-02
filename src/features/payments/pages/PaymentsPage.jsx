@@ -11,17 +11,6 @@ import usePayments from "../hooks/usePayments.js";
 import { exportPaymentsCsv } from "../services/paymentService.js";
 import { extractErrorMessage, formatCurrency } from "../../../utils/formatters.js";
 
-// Group a raw payment/settlement status into the four states an ops team
-// scans for. Used by the KPI summary row (computed from the loaded rows -
-// no extra request, and no revenue figures so it's safe for every role).
-function bucketOf(order) {
-  const s = (order.SettlementStatus || order.PaymentStatus || "").toLowerCase();
-  if (s === "fully_paid" || s === "advance_paid") return "paid";
-  if (s === "advance_failed") return "failed";
-  if (s === "cod_pending") return "cod";
-  return "pending";
-}
-
 function KpiCard({ icon: Icon, label, value, subvalue, tone }) {
   const tones = {
     total: "text-teal-600 bg-teal-50 border-teal-100",
@@ -51,6 +40,7 @@ export default function PaymentsPage() {
     orders,
     total,
     totalAmount,
+    paymentStatusCounts,
     loading,
     error,
     page,
@@ -89,12 +79,13 @@ export default function PaymentsPage() {
     }
   };
 
-  // Status breakdown across the current page's orders. A quick at-a-glance
-  // health strip (Paid / Pending / Failed / COD) like fintech ops dashboards.
-  const counts = (orders || []).reduce(
-    (acc, o) => { acc[bucketOf(o)] += 1; return acc; },
-    { paid: 0, pending: 0, failed: 0, cod: 0 },
-  );
+  // Bug fix: this used to reduce over `orders` - the current page only -
+  // which zeroed out three of these four cards the instant the status
+  // dropdown filtered the list down to one bucket. counts is now the
+  // backend's fleet-wide payment_status_counts aggregate (see
+  // tracking_service.py's list_all_orders_admin), same fix already
+  // applied to the Total Payments card above.
+  const counts = paymentStatusCounts;
 
   const hasActiveFilters = Boolean(search || filterStatus);
 

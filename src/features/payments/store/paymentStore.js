@@ -8,6 +8,7 @@ export const usePaymentStore = create((set, get) => ({
   orders: [],
   total: 0,
   totalAmount: 0,
+  paymentStatusCounts: { paid: 0, pending: 0, failed: 0, cod: 0 },
   loading: true,
   error: "",
   page: DEFAULT_PAGE,
@@ -32,6 +33,7 @@ export const usePaymentStore = create((set, get) => ({
         orders: data.orders || [],
         total: data.total || 0,
         totalAmount: data.total_amount || 0,
+        paymentStatusCounts: data.payment_status_counts || { paid: 0, pending: 0, failed: 0, cod: 0 },
         loading: false,
       });
     } catch (err) {
