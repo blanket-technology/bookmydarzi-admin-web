@@ -2,6 +2,7 @@ import { Calendar, RefreshCw, ChevronRight, AlertTriangle } from "lucide-react";
 import PageHeader from "../../../components/common/PageHeader.jsx";
 import LoadingState from "../../../components/common/LoadingState.jsx";
 import StatusBadge from "../../../components/common/StatusBadge.jsx";
+import Pagination from "../../../components/common/Pagination.jsx";
 import LeaveReviewModal from "../components/LeaveReviewModal.jsx";
 import useLeaveRequests from "../hooks/useLeaveRequests.js";
 import { ROLE_FILTER_OPTIONS, STATUS_FILTER_OPTIONS } from "../constants/leaveConstants.js";
@@ -16,15 +17,16 @@ export default function LeaveRequestsPage() {
     items,
     total,
     page,
+    limit,
     statusFilter,
     roleFilter,
     loading,
     error,
     selectedId,
-    totalPages,
     actionLoading,
     actionError,
     setPage,
+    setLimit,
     setStatusFilter,
     setRoleFilter,
     setSelectedId,
@@ -124,25 +126,10 @@ export default function LeaveRequestsPage() {
             </table>
           </div>
         )}
+        {!loading && total > 0 && (
+          <Pagination page={page} total={total} limit={limit} onPageChange={setPage} onLimitChange={setLimit} />
+        )}
       </div>
-
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between mt-4">
-          <p className="text-sm text-slate-500">Page {page} of {totalPages}</p>
-          <div className="flex gap-2">
-            <button
-              onClick={() => setPage(Math.max(1, page - 1))}
-              disabled={page === 1}
-              className="px-3 py-1.5 border rounded-lg text-sm font-semibold disabled:opacity-40 hover:bg-slate-50"
-            >Prev</button>
-            <button
-              onClick={() => setPage(Math.min(totalPages, page + 1))}
-              disabled={page >= totalPages}
-              className="px-3 py-1.5 border rounded-lg text-sm font-semibold disabled:opacity-40 hover:bg-slate-50"
-            >Next</button>
-          </div>
-        </div>
-      )}
 
       {selected && (
         <LeaveReviewModal

@@ -8,6 +8,7 @@ import { extractErrorMessage } from "../../../utils/formatters.js";
 export default function useLeaveRequests() {
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(PAGE_SIZE);
   const [statusFilter, setStatusFilterState] = useState("");
   const [roleFilter, setRoleFilterState] = useState("");
   const [selectedId, setSelectedId] = useState(null);
@@ -23,8 +24,8 @@ export default function useLeaveRequests() {
     setPage(1);
   };
 
-  const params = { page, limit: PAGE_SIZE, status: statusFilter || undefined, role: roleFilter || undefined };
-  const queryKey = leaveRequestsQueryKey({ page, statusFilter, roleFilter });
+  const params = { page, limit, status: statusFilter || undefined, role: roleFilter || undefined };
+  const queryKey = leaveRequestsQueryKey({ page, limit, statusFilter, roleFilter });
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey,
@@ -36,7 +37,7 @@ export default function useLeaveRequests() {
   const total = data?.total ?? 0;
   const loading = isLoading;
   const errorMessage = isError ? extractErrorMessage(error, "Failed to load leave requests.") : "";
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(total / limit));
 
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["leave-requests"] });
@@ -74,6 +75,7 @@ export default function useLeaveRequests() {
     items,
     total,
     page,
+    limit,
     statusFilter,
     roleFilter,
     loading,
@@ -83,6 +85,7 @@ export default function useLeaveRequests() {
     actionLoading,
     actionError,
     setPage,
+    setLimit,
     setStatusFilter,
     setRoleFilter,
     setSelectedId,

@@ -2,6 +2,7 @@ import { Image as ImageIcon, Plus, Pencil, Trash2, Loader2 } from "lucide-react"
 import FormModal from "../../../components/common/FormModal.jsx";
 import ImageUploadField from "../../../components/common/ImageUploadField.jsx";
 import { SectionCard, Field, INPUT } from "../../../components/common/SectionCard.jsx";
+import StatusBadge from "../../../components/common/StatusBadge.jsx";
 import { resolveMediaUrl } from "../../../services/api.js";
 import { LOOKBOOK_CATEGORIES, LOOKBOOK_IMAGE_UPLOAD_PATH } from "../constants/cmsConstants.js";
 import useLookbook from "../hooks/useLookbook.js";
@@ -138,10 +139,7 @@ export default function LookbookPage() {
                   <td className="px-4 py-3 text-gray-500 text-xs capitalize">{item.category_tag || "general"}</td>
                   <td className="px-4 py-3 text-gray-500">{item.display_order}</td>
                   <td className="px-4 py-3">
-                    {item.is_active === false
-                      ? <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Inactive</span>
-                      : <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Active</span>
-                    }
+                    <StatusBadge status={item.is_active === false ? "inactive" : "active"} />
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-center gap-2">

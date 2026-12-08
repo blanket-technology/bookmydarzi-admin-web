@@ -1,8 +1,8 @@
 import { Filter, X, CheckCircle2, XCircle, AlertCircle, AlertTriangle, Loader2, Eye, Search, RefreshCw, FileText, ImageOff } from "lucide-react";
 import { resolveMediaUrl } from "../../../services/api";
 import PageHeader from "../../../components/common/PageHeader";
-import Pagination from "../../../components/common/Pagination";
 import StatusBadge from "../../../components/common/StatusBadge";
+import DataTable from "../../../components/common/DataTable";
 import useTailorApplications from "../hooks/useTailorApplications.js";
 import { APPLICATION_STATUS_COLOR } from "../constants/tailorConstants.js";
 import { getStoredUser } from "../../auth/index.js";
@@ -416,102 +416,78 @@ const TailorApplicationsPage = () => {
           </div>
         )}
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead className="bg-brand text-white">
-              <tr>
-                <th className="px-4 py-2.5 text-center font-semibold">S.No.</th>
-                <th className="px-4 py-2.5 text-left font-semibold">Application #</th>
-                <th className="px-4 py-2.5 text-left font-semibold">Name</th>
-                <th className="px-4 py-2.5 text-left font-semibold">Email</th>
-                <th className="px-4 py-2.5 text-left font-semibold">Phone</th>
-                <th className="px-4 py-2.5 text-left font-semibold">City</th>
-                <th className="px-4 py-2.5 text-left font-semibold">Exp (yrs)</th>
-                <th className="px-4 py-2.5 text-left font-semibold">Status</th>
-                <th className="px-4 py-2.5 text-left font-semibold">Submitted</th>
-                <th className="px-4 py-2.5 text-center font-semibold">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={10} className="text-center py-10">
-                    <Loader2
-                      className="animate-spin mx-auto text-teal-600"
-                      size={24}
-                    />
-                  </td>
-                </tr>
-              ) : applications.length > 0 ? (
-                applications.map((app, i) => (
-                  <tr key={app.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-4 py-2.5 text-center text-gray-400 font-mono text-[11px]">{(page - 1) * limit + i + 1}</td>
-                    <td className="px-4 py-2.5 font-mono font-semibold text-teal-700 whitespace-nowrap">
-                      {app.application_number || app.id}
-                    </td>
-                    <td className="px-4 py-2.5 font-semibold text-gray-800">{app.full_name}</td>
-                    <td className="px-4 py-2.5 text-gray-500">{app.email}</td>
-                    <td className="px-4 py-2.5 text-gray-500 font-mono">{app.phone}</td>
-                    <td className="px-4 py-2.5 text-gray-500">{app.city || "-"}</td>
-                    <td className="px-4 py-2.5 text-center text-gray-600">{app.experience_years ?? "-"}</td>
-                    <td className="px-4 py-2.5">
-                      <StatusBadge status={app.status?.toLowerCase()} label={app.status} />
-                    </td>
-                    <td className="px-4 py-2.5 text-gray-400 whitespace-nowrap">
-                      {app.submitted_at ? new Date(app.submitted_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "-"}
-                    </td>
-                    <td className="px-4 py-2.5">
-                      <div className="flex items-center justify-center gap-2">
-                        <button
-                          onClick={() => openDetail(app)}
-                          className="flex items-center gap-1 bg-blue-50 hover:bg-blue-100 text-blue-600 px-3 py-1.5 rounded-lg text-xs font-semibold"
-                        >
-                          <Eye size={13} /> View
-                        </button>
-                        {/* Approve/Reject only from the detail modal now -
-                            this list row has no document URLs to gate on
-                            (TailorApplicationListItem doesn't include them),
-                            and a one-click Approve here let staff approve an
-                            application without ever opening it to see
-                            whether Aadhaar/PAN were actually on file. */}
-                        {app.status?.toLowerCase() === "pending" && (
-                          <button
-                            onClick={() => openDetail(app)}
-                            className="flex items-center gap-1 bg-teal-50 hover:bg-teal-100 text-teal-700 px-3 py-1.5 rounded-lg text-xs font-semibold"
-                          >
-                            Review
-                          </button>
-                        )}
-                        {app.status?.toLowerCase() !== "pending" && (
-                          <span className="text-xs text-gray-400 italic">
-                            {app.status}
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={10} className="text-center py-10 text-gray-500">
-                    No applications found
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-          </div>
-          {!loading && total > 0 && (
-            <Pagination
-              page={page}
-              total={total}
-              limit={limit}
-              onPageChange={setPage}
-              onLimitChange={(l) => { setLimit(l); setPage(1); }}
-            />
+        <DataTable
+          columns={[
+            { key: "application_number", label: "Application #", sortAccessor: (app) => app.application_number || app.id },
+            { key: "full_name", label: "Name", sortAccessor: (app) => app.full_name || "" },
+            { key: "email", label: "Email" },
+            { key: "phone", label: "Phone" },
+            { key: "city", label: "City", sortAccessor: (app) => app.city || "" },
+            { key: "experience_years", label: "Exp (yrs)", sortAccessor: (app) => app.experience_years ?? -1 },
+            { key: "status", label: "Status", sortAccessor: (app) => app.status || "" },
+            { key: "submitted_at", label: "Submitted", sortAccessor: (app) => app.submitted_at || "" },
+            { key: "actions", label: "Actions", align: "center" },
+          ]}
+          rows={applications}
+          rowKey={(app) => app.id}
+          loading={loading}
+          emptyMessage="No applications found"
+          showSerialNumber
+          pagination={{
+            page,
+            total,
+            limit,
+            onPageChange: setPage,
+            onLimitChange: (l) => { setLimit(l); setPage(1); },
+          }}
+          renderRow={(app) => (
+            <tr key={app.id} className="hover:bg-gray-50 transition-colors">
+              <td className="px-4 py-2.5 font-mono font-semibold text-teal-700 whitespace-nowrap">
+                {app.application_number || app.id}
+              </td>
+              <td className="px-4 py-2.5 font-semibold text-gray-800">{app.full_name}</td>
+              <td className="px-4 py-2.5 text-gray-500">{app.email}</td>
+              <td className="px-4 py-2.5 text-gray-500 font-mono">{app.phone}</td>
+              <td className="px-4 py-2.5 text-gray-500">{app.city || "-"}</td>
+              <td className="px-4 py-2.5 text-center text-gray-600">{app.experience_years ?? "-"}</td>
+              <td className="px-4 py-2.5">
+                <StatusBadge status={app.status?.toLowerCase()} label={app.status} />
+              </td>
+              <td className="px-4 py-2.5 text-gray-400 whitespace-nowrap">
+                {app.submitted_at ? new Date(app.submitted_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "-"}
+              </td>
+              <td className="px-4 py-2.5">
+                <div className="flex items-center justify-center gap-2">
+                  <button
+                    onClick={() => openDetail(app)}
+                    className="flex items-center gap-1 bg-blue-50 hover:bg-blue-100 text-blue-600 px-3 py-1.5 rounded-lg text-xs font-semibold"
+                  >
+                    <Eye size={13} /> View
+                  </button>
+                  {/* Approve/Reject only from the detail modal now -
+                      this list row has no document URLs to gate on
+                      (TailorApplicationListItem doesn't include them),
+                      and a one-click Approve here let staff approve an
+                      application without ever opening it to see
+                      whether Aadhaar/PAN were actually on file. */}
+                  {app.status?.toLowerCase() === "pending" && (
+                    <button
+                      onClick={() => openDetail(app)}
+                      className="flex items-center gap-1 bg-teal-50 hover:bg-teal-100 text-teal-700 px-3 py-1.5 rounded-lg text-xs font-semibold"
+                    >
+                      Review
+                    </button>
+                  )}
+                  {app.status?.toLowerCase() !== "pending" && (
+                    <span className="text-xs text-gray-400 italic">
+                      {app.status}
+                    </span>
+                  )}
+                </div>
+              </td>
+            </tr>
           )}
-        </div>
+        />
       </div>
     </>
   );

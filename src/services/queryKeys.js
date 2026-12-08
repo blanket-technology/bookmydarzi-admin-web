@@ -22,7 +22,7 @@ export const cancellationsQueryKey = ({ page, statusFilter, paymentFilter }) => 
 
 export const offersQueryKey = () => ["offers"];
 
-export const leaveRequestsQueryKey = ({ page, statusFilter, roleFilter }) => [
+export const leaveRequestsQueryKey = ({ page, limit, statusFilter, roleFilter }) => [
   "leave-requests",
-  { page, statusFilter, roleFilter },
+  { page, limit, statusFilter, roleFilter },
 ];
