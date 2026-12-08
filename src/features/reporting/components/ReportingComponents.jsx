@@ -132,7 +132,7 @@ export function ReportingContent({
 
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
         <SectionTitle>Users</SectionTitle>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <StatCard icon={Users} label="Total Users" value={fmt(users.total)} accent="blue" />
           <StatCard icon={Users} label="Active Users" value={fmt(users.active)} sub={`${activeUserPercent}% active`} accent="emerald" />
         </div>

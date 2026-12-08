@@ -103,7 +103,7 @@ export default function UsersPage() {
       )}
 
       {!loading && users.length > 0 && (
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-4">
           <KpiCard icon={Users} label="Customers" value={roleCounts.customer} tone="customer" />
           <KpiCard icon={Scissors} label="Tailors" value={roleCounts.tailor} tone="tailor" />
           <KpiCard icon={Bike} label="Employees" value={roleCounts.employee} tone="employee" />

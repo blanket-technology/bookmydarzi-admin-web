@@ -182,7 +182,7 @@ export default function PaymentsPage() {
         )}
 
         {!loading && (orders || []).length > 0 && (
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-4">
             {/* Bug fix: there was no "Total Payment" card at all - the
                 other four were also silently scoped to the current page's
                 loaded rows (`orders`), not the overall filtered result

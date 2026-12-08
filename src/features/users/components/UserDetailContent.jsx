@@ -1,5 +1,5 @@
 import {
-  AlertCircle, Calendar, ShieldCheck, KeyRound, Trash2, Package, History, RefreshCw, ChevronRight,
+  AlertCircle, Calendar, ShieldCheck, KeyRound, UserX, Package, History, RefreshCw, ChevronRight,
   MapPin, Ruler, CreditCard, ShoppingCart, LifeBuoy, MessageCircle,
   XCircle, AlertTriangle, UserCircle2, CheckCircle2, X,
 } from "lucide-react";
@@ -95,7 +95,7 @@ export default function UserDetailContent({
         <>
           <ConfirmModal
             open={showDeleteConfirm}
-            icon={Trash2}
+            icon={UserX}
             title="Delete User?"
             description={
               <>
@@ -183,7 +183,15 @@ export default function UserDetailContent({
                   icon={ShieldCheck} label={user.IsActive ? "Deactivate" : "Activate"}
                   tone={user.IsActive ? "warn" : "positive"}
                 />
-                <HeroActionButton onClick={() => setShowDeleteConfirm(true)} icon={Trash2} label="Delete" tone="danger" />
+                {/* "Delete" (not "Deactivate", which collides with the
+                    toggle button above) - this calls a genuinely separate,
+                    superadmin-only backend endpoint (DELETE /admin/users/:id,
+                    soft-delete: IsDeleted=True) distinct from the reversible
+                    status toggle. UserX replaces Trash2 - the modal's own
+                    copy already clarifies this is reversible by support, so
+                    a literal trash-can icon oversold it as more final than
+                    it actually is. */}
+                <HeroActionButton onClick={() => setShowDeleteConfirm(true)} icon={UserX} label="Delete" tone="danger" />
               </>
             }
             tabs={TABS}
