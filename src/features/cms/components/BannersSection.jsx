@@ -1,10 +1,9 @@
-import { Image as ImageIcon, Plus, Pencil, Trash2, Loader2 } from "lucide-react";
+import { Image as ImageIcon, Pencil, Trash2, Loader2 } from "lucide-react";
 import FormModal from "../../../components/common/FormModal.jsx";
 import ImageUploadField from "../../../components/common/ImageUploadField.jsx";
 import { SectionCard, Field, INPUT } from "../../../components/common/SectionCard.jsx";
 import { resolveMediaUrl } from "../../../services/api.js";
 import { BANNER_IMAGE_UPLOAD_PATH } from "../constants/cmsConstants.js";
-import useBanners from "../hooks/useBanners.js";
 
 function BannerFormModal({
   editingId,
@@ -53,25 +52,28 @@ function BannerFormModal({
   );
 }
 
-export default function BannersSection() {
-  const {
-    banners,
-    loading,
-    error,
-    showModal,
-    editingId,
-    form,
-    saving,
-    saveMsg,
-    deletingId,
-    setShowModal,
-    updateForm,
-    openCreate,
-    openEdit,
-    handleSave,
-    handleDelete,
-  } = useBanners();
-
+// Bug fix: "Add Banner" used to live inside this section's own card,
+// requiring a click into the CMS > Banners tab to even see it - now
+// lifted to CMSPage's PageHeader (see CMSPage.jsx), so this component no
+// longer owns the modal-open trigger or useBanners() itself; both are
+// passed down from CMSPage so the header button and this section's table
+// share one modal/showModal state instead of two independent copies.
+export default function BannersSection({
+  banners,
+  loading,
+  error,
+  showModal,
+  editingId,
+  form,
+  saving,
+  saveMsg,
+  deletingId,
+  setShowModal,
+  updateForm,
+  openEdit,
+  handleSave,
+  handleDelete,
+}) {
   return (
     <>
       {showModal && (
@@ -87,14 +89,7 @@ export default function BannersSection() {
       )}
 
       <SectionCard title="Homepage Banners" subtitle="Manage banners shown on the customer home screen">
-        <div className="flex justify-between items-center mb-4">
-          {error && <p className="text-sm text-red-600">{error}</p>}
-          <div className="ml-auto">
-            <button onClick={openCreate} className="flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-xl font-semibold text-sm">
-              <Plus size={15} /> Add Banner
-            </button>
-          </div>
-        </div>
+        {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
         <div className="overflow-x-auto rounded-xl border border-gray-100">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-gray-600">
