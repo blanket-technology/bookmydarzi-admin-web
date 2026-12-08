@@ -114,8 +114,9 @@ export default function ChangeMobileModal({ currentMobile, requiresPassword = tr
         "new-verify": "Step 2 of 2 - Verify number",
       };
 
+  // z-50 matches every other modal - see ChangeEmailModal.jsx's same fix.
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 px-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
         <div className="flex items-center justify-between mb-1">
           <div className="flex items-center gap-2">

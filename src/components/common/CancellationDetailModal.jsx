@@ -69,7 +69,7 @@ export default function CancellationDetailModal({ cancellationId, onClose, onRef
 
   if (loading) {
     return (
-      <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+      <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl shadow-2xl p-10">
           <Loader2 size={28} className="animate-spin text-teal-600" />
         </div>
@@ -79,7 +79,7 @@ export default function CancellationDetailModal({ cancellationId, onClose, onRef
 
   if (loadError || !item) {
     return (
-      <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={onClose}>
+      <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={onClose}>
         <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-xl text-sm mb-4">
             <AlertCircle size={14} />{loadError || "Cancellation not found."}
@@ -162,7 +162,7 @@ export default function CancellationDetailModal({ cancellationId, onClose, onRef
   const inp = "border rounded-xl px-3 py-2 text-sm w-full focus:outline-none focus:border-teal-500";
 
   return (
-    <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={onClose}>
       <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-3 p-5 border-b">
           <XCircle className="text-rose-500" size={20} />

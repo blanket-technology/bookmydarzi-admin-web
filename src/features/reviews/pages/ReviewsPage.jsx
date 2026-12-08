@@ -2,6 +2,8 @@ import { useState } from "react";
 import { AlertTriangle, Eye, EyeOff, MessageSquareText, RefreshCw, Star, Trash2 } from "lucide-react";
 import PageHeader from "../../../components/common/PageHeader.jsx";
 import LoadingState from "../../../components/common/LoadingState.jsx";
+import Pagination from "../../../components/common/Pagination.jsx";
+import StatusBadge from "../../../components/common/StatusBadge.jsx";
 import { ConfirmModal } from "../../../components/common/EntityWorkspace.jsx";
 import HideReviewModal from "../components/HideReviewModal.jsx";
 import useReviews from "../hooks/useReviews.js";
@@ -26,6 +28,7 @@ export default function ReviewsPage() {
     items,
     total,
     page,
+    limit,
     hiddenFilter,
     loading,
     error,
@@ -33,6 +36,7 @@ export default function ReviewsPage() {
     actionLoading,
     actionError,
     setPage,
+    setLimit,
     setHiddenFilter,
     hide,
     unhide,
@@ -117,15 +121,7 @@ export default function ReviewsPage() {
                     </td>
                     <td className="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">{fmtDate(r.created_at)}</td>
                     <td className="px-4 py-3 whitespace-nowrap">
-                      {r.is_hidden ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 bg-rose-100 rounded-full px-2 py-0.5">
-                          <EyeOff size={11} /> Hidden
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 bg-emerald-100 rounded-full px-2 py-0.5">
-                          <Eye size={11} /> Visible
-                        </span>
-                      )}
+                      <StatusBadge status={r.is_hidden ? "hidden" : "visible"} label={r.is_hidden ? "Hidden" : "Visible"} />
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">
@@ -164,25 +160,10 @@ export default function ReviewsPage() {
             </table>
           </div>
         )}
+        {!loading && total > 0 && (
+          <Pagination page={page} total={total} limit={limit} onPageChange={setPage} onLimitChange={setLimit} />
+        )}
       </div>
-
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between mt-4">
-          <p className="text-sm text-slate-500">Page {page} of {totalPages}</p>
-          <div className="flex gap-2">
-            <button
-              onClick={() => setPage(Math.max(1, page - 1))}
-              disabled={page === 1}
-              className="px-3 py-1.5 border rounded-lg text-sm font-semibold disabled:opacity-40 hover:bg-slate-50"
-            >Prev</button>
-            <button
-              onClick={() => setPage(Math.min(totalPages, page + 1))}
-              disabled={page >= totalPages}
-              className="px-3 py-1.5 border rounded-lg text-sm font-semibold disabled:opacity-40 hover:bg-slate-50"
-            >Next</button>
-          </div>
-        </div>
-      )}
 
       {hideTarget && (
         <HideReviewModal

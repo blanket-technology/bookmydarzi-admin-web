@@ -3,11 +3,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getReviews, hideReview, unhideReview, deleteReview } from "../services/reviewService.js";
 import { extractErrorMessage } from "../../../utils/formatters.js";
 
-const PAGE_SIZE = 20;
+const DEFAULT_PAGE_SIZE = 25;
 
 export default function useReviews() {
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_PAGE_SIZE);
   // "" = all, "true" = hidden only, "false" = visible only - matches the
   // backend's Optional[bool] `hidden` query param exactly.
   const [hiddenFilter, setHiddenFilterState] = useState("");
@@ -19,8 +20,8 @@ export default function useReviews() {
     setPage(1);
   };
 
-  const params = { page, limit: PAGE_SIZE, hidden: hiddenFilter === "" ? undefined : hiddenFilter };
-  const queryKey = ["admin-reviews", page, hiddenFilter];
+  const params = { page, limit, hidden: hiddenFilter === "" ? undefined : hiddenFilter };
+  const queryKey = ["admin-reviews", page, limit, hiddenFilter];
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey,
@@ -30,7 +31,7 @@ export default function useReviews() {
 
   const items = data?.reviews ?? [];
   const total = data?.total ?? 0;
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(total / limit));
 
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["admin-reviews"] });
@@ -90,6 +91,7 @@ export default function useReviews() {
     items,
     total,
     page,
+    limit,
     hiddenFilter,
     loading: isLoading,
     error: isError ? extractErrorMessage(error, "Failed to load reviews.") : "",
@@ -97,6 +99,7 @@ export default function useReviews() {
     actionLoading,
     actionError,
     setPage,
+    setLimit,
     setHiddenFilter,
     hide,
     unhide,

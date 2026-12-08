@@ -3,6 +3,9 @@ const COLORS = {
   // Activation
   active:           "bg-emerald-100 text-emerald-700",
   inactive:         "bg-rose-100 text-rose-700",
+  // Review/content visibility
+  visible:          "bg-emerald-100 text-emerald-700",
+  hidden:           "bg-rose-100 text-rose-700",
   // Verification
   verified:         "bg-emerald-100 text-emerald-700",
   pending:          "bg-amber-100 text-amber-700",

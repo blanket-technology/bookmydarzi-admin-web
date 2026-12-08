@@ -63,7 +63,11 @@ export default function ChangeEmailModal({ currentEmail, requiresPassword = true
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 px-4">
+    // z-50 matches every other modal in the app - the z-[60] here had no
+    // actual stacking purpose (ProfileAccountSection, its only opener,
+    // isn't itself a modal), unlike ImageCropModal's z-[70], which IS
+    // load-bearing since it opens from inside other z-50 form modals.
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
