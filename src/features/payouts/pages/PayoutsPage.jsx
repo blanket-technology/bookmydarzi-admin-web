@@ -40,6 +40,7 @@ export default function PayoutsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [markPaidPayout, setMarkPaidPayout] = useState(null);
+  const [statusCounts, setStatusCounts] = useState({ pending: 0, paid: 0 });
 
   const fetchPayouts = async () => {
     setLoading(true);
@@ -50,6 +51,7 @@ export default function PayoutsPage() {
       });
       setPayouts(res.payouts || []);
       setTotal(res.total || 0);
+      setStatusCounts(res.status_counts || { pending: 0, paid: 0 });
     } catch (err) {
       setError(extractErrorMessage(err, "Failed to load payouts."));
     } finally {
@@ -70,8 +72,15 @@ export default function PayoutsPage() {
     setPage(1);
   };
 
-  const pendingCount = payouts.filter((p) => p.status === "pending").length;
-  const paidCount = payouts.filter((p) => p.status === "paid").length;
+  // Bug fix: these were computed by reducing over `payouts` - the
+  // current page only - so applying the status filter (or just paging
+  // through) made one or both cards read 0/low regardless of the real
+  // fleet-wide total. Same anti-pattern already found and fixed on
+  // PaymentsPage; now backed by the backend's own status_counts
+  // aggregate (see payout_service.list_payouts), which is computed
+  // before the status filter is applied.
+  const pendingCount = statusCounts.pending;
+  const paidCount = statusCounts.paid;
 
   return (
     <>
@@ -136,12 +145,13 @@ export default function PayoutsPage() {
 
             {!loading && payouts.length > 0 && (
               <div className="grid grid-cols-2 gap-3 mb-4 max-w-md">
-                <KpiCard icon={Clock} label="Pending (this page)" value={pendingCount} tone="pending" />
-                <KpiCard icon={CheckCircle2} label="Paid (this page)" value={paidCount} tone="paid" />
+                <KpiCard icon={Clock} label="Pending" value={pendingCount} tone="pending" />
+                <KpiCard icon={CheckCircle2} label="Paid" value={paidCount} tone="paid" />
               </div>
             )}
 
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+              <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="bg-gray-50 text-gray-600">
                   <tr>
@@ -172,7 +182,7 @@ export default function PayoutsPage() {
                       <td className="px-4 py-3 text-right font-bold text-gray-800 tabular-nums">₹{Number(p.payout_amount).toFixed(2)}</td>
                       <td className="px-4 py-3">
                         <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${STATUS_BADGE[p.status] || "bg-gray-100 text-gray-600 border-gray-200"}`}>
-                          {p.status}
+                          {p.status === "paid" ? "Paid" : p.status === "pending" ? "Pending" : p.status}
                         </span>
                         {p.status === "paid" && p.payout_reference && (
                           <p className="text-[11px] text-gray-400 mt-0.5 font-mono">{p.payout_reference}</p>
@@ -194,6 +204,7 @@ export default function PayoutsPage() {
                   ))}
                 </tbody>
               </table>
+              </div>
               {!loading && total > 0 && (
                 <Pagination
                   page={page}
