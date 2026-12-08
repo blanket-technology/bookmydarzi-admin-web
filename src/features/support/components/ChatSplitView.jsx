@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { MessageSquare, Search, X } from "lucide-react";
 import StatusBadge from "../../../components/common/StatusBadge.jsx";
+import Avatar from "../../../components/common/Avatar.jsx";
 import ConversationView from "../../chat/components/ConversationView.jsx";
 import { fmtDateTime } from "../utils/supportUtils.js";
 
@@ -44,14 +45,14 @@ export default function ChatSplitView({ chats, activeSession, onSelect, onClose,
             <h2 className="text-sm font-bold text-slate-800">Chats</h2>
             <span className="text-[11px] text-slate-400">{chats.length}</span>
           </div>
-          <div className="px-3 py-2 bg-white border-b border-slate-100">
+          <div className="px-3 py-2.5 bg-white border-b border-slate-100">
             <div className="relative">
-              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-300" />
+              <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300" />
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Search chats…"
-                className="w-full pl-7 pr-3 py-1.5 rounded-lg text-xs bg-slate-50 border border-slate-200 outline-none focus:ring-1 focus:ring-teal-400"
+                className="w-full pl-8 pr-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200 outline-none focus:ring-1 focus:ring-teal-400"
               />
             </div>
           </div>
@@ -61,27 +62,31 @@ export default function ChatSplitView({ chats, activeSession, onSelect, onClose,
             ) : (
               list.map((c) => {
                 const active = c.raw?.uuid === activeUuid;
+                const isLive = c.status === "ai_handling" || c.status === "pending_human" || c.status === "assigned";
                 return (
                   <button
                     key={c.key}
                     onClick={() => onSelect(c.raw)}
-                    className={`w-full text-left px-4 py-3 border-b border-slate-100 transition-colors ${
+                    className={`w-full flex items-start gap-3 text-left px-4 py-3.5 border-b border-slate-100 transition-colors ${
                       active ? "bg-teal-50" : "hover:bg-white"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className={`text-sm font-semibold truncate ${active ? "text-teal-800" : "text-slate-800"}`}>
-                        {c.title}
-                      </span>
-                      <span className="text-[10px] text-slate-400 shrink-0">{fmtDateTime(c.recency).split(",")[0]}</span>
-                    </div>
-                    <div className="flex items-center gap-2 mt-1">
-                      <StatusBadge status={c.status} label={c.statusLabel} />
-                      {(c.order_code || c.order_id) && (
-                        <span className="text-[10px] text-slate-400">
-                          {c.order_code || `#${c.order_id}`}
+                    <Avatar name={c.title} size="md" online={isLive} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className={`text-sm font-bold truncate ${active ? "text-teal-800" : "text-slate-800"}`}>
+                          {c.title}
                         </span>
-                      )}
+                        <span className="text-[10px] text-slate-400 shrink-0">{fmtDateTime(c.recency).split(",")[0]}</span>
+                      </div>
+                      <div className="flex items-center gap-2 mt-1.5">
+                        <StatusBadge status={c.status} label={c.statusLabel} />
+                        {(c.order_code || c.order_id) && (
+                          <span className="text-[10px] text-slate-400 truncate">
+                            {c.order_code || `#${c.order_id}`}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </button>
                 );

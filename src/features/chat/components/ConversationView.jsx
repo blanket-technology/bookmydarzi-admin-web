@@ -9,6 +9,7 @@ import { extractErrorMessage } from "../../../utils/formatters.js";
 import renderMarkdown from "../utils/renderMarkdown.jsx";
 import { notifyError } from "../../../services/dialogService.js";
 import { getStoredUser } from "../../../store/authStore.jsx";
+import Avatar from "../../../components/common/Avatar.jsx";
 import { MESSAGES_FETCH_LIMIT, SENDER_LABELS } from "../constants/chatConstants.js";
 import { applyQuickReplyTemplate, getChatWsUrl, timeFmt } from "../utils/chatUtils.js";
 import {
@@ -64,7 +65,7 @@ function Lightbox({ url, onClose }) {
   );
 }
 
-function MessageRow({ msg, onImageClick }) {
+function MessageRow({ msg, customerName, onImageClick }) {
   const isCustomer = msg.sender_type === "customer";
   const isAI = msg.sender_type === "ai";
   const isSystem = msg.sender_type === "system";
@@ -86,15 +87,17 @@ function MessageRow({ msg, onImageClick }) {
 
   return (
     <div className={`flex items-end gap-2 ${isCustomer ? "flex-row justify-start" : "flex-row-reverse justify-start"}`}>
-      <div className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 ${
-        isCustomer ? "bg-slate-200" : isAI ? "bg-violet-100" : "bg-teal-100"
-      }`}>
-        {isCustomer
-          ? <User size={13} className="text-slate-500" />
-          : isAI
-          ? <Bot size={13} className="text-violet-600" />
-          : <User size={13} className="text-teal-600" />}
-      </div>
+      {isCustomer ? (
+        <Avatar name={customerName} size="sm" />
+      ) : (
+        <div className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 ${
+          isAI ? "bg-violet-100" : "bg-teal-100"
+        }`}>
+          {isAI
+            ? <Bot size={13} className="text-violet-600" />
+            : <User size={13} className="text-teal-600" />}
+        </div>
+      )}
 
       <div className={`flex flex-col max-w-[72%] ${isCustomer ? "items-start" : "items-end"}`}>
         {imageUrl ? (
@@ -371,6 +374,7 @@ export default function ConversationView({ session, onRefresh, onResolve, onBack
               <span className="hidden sm:inline text-xs font-medium">All chats</span>
             </button>
           )}
+          <Avatar name={session.customer_name || `User #${session.user_id}`} size="md" online={wsStatus === "connected"} />
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-sm font-bold text-slate-800">
@@ -489,7 +493,14 @@ export default function ConversationView({ session, onRefresh, onResolve, onBack
             <span>No messages yet</span>
           </div>
         ) : (
-          messages.map((msg) => <MessageRow key={msg.id} msg={msg} onImageClick={setLightboxUrl} />)
+          messages.map((msg) => (
+            <MessageRow
+              key={msg.id}
+              msg={msg}
+              customerName={session.customer_name || `User #${session.user_id}`}
+              onImageClick={setLightboxUrl}
+            />
+          ))
         )}
         <div ref={bottomRef} />
       </div>

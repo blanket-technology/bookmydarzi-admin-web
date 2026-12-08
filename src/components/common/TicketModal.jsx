@@ -32,7 +32,17 @@ const inp = "w-full border-2 border-gray-200 rounded-xl px-3 py-2 text-sm outlin
 // Shared support-ticket detail/reply modal, extracted from
 // Support/SupportTicketsPage.jsx (also used by InboxPage.jsx) so any page
 // holding a ticket ID can open the same thread view and reply inline.
-export default function TicketModal({ ticketId, onClose, onStatusChanged }) {
+//
+// fullSize: the Support inbox opens both chats (ChatSplitView, a near
+// full-viewport split view: w-[95vw] h-[92vh]) and tickets (this modal)
+// from the same table, and previously this always rendered at a small
+// max-w-2xl/90vh - a jarring, inconsistent window size depending on which
+// row type the admin clicked (reported bug: "Inconsistent Chat Window
+// Size for User Chats and Support Tickets"). fullSize matches this
+// modal's dimensions to ChatSplitView's when opened from that table.
+// UserDetailContent.jsx's own usage (a quick peek from a user's profile)
+// deliberately keeps the original compact size - fullSize defaults false.
+export default function TicketModal({ ticketId, onClose, onStatusChanged, fullSize = false }) {
   const [ticket, setTicket]     = useState(null);
   const [loading, setLoading]   = useState(true);
   const [error, setError]       = useState("");
@@ -81,8 +91,14 @@ export default function TicketModal({ ticketId, onClose, onStatusChanged }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[90vh]">
+    <div className={`fixed inset-0 z-50 flex items-center justify-center bg-black/50 ${fullSize ? "" : "px-4 py-6"}`}>
+      <div
+        className={
+          fullSize
+            ? "bg-white shadow-2xl w-full h-full sm:w-[95vw] sm:h-[92vh] sm:rounded-2xl flex flex-col"
+            : "bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[90vh]"
+        }
+      >
 
         <div className="flex items-start justify-between p-5 border-b border-gray-100 shrink-0">
           {loading ? (

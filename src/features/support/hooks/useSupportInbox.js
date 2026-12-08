@@ -72,6 +72,22 @@ export default function useSupportInbox() {
   );
   const chatItems = items.filter((it) => it.kind === "chat");
 
+  // Counts for the Chats/Tickets tabs - applies status+search but
+  // deliberately NOT typeFilter, so a tab's own badge count doesn't change
+  // depending on which tab is currently active.
+  const typeScoped = useMemo(
+    () => filterInboxItems(items, { typeFilter: "", statusFilter, search }),
+    [items, statusFilter, search]
+  );
+  const typeCounts = useMemo(
+    () => ({
+      all: typeScoped.length,
+      chat: typeScoped.filter((it) => it.kind === "chat").length,
+      ticket: typeScoped.filter((it) => it.kind === "ticket").length,
+    }),
+    [typeScoped]
+  );
+
   const total = filtered.length;
   const totalPages = Math.max(1, Math.ceil(total / limit));
   // Clamp against a stale page after the filtered set shrinks (items resolved,
@@ -115,6 +131,7 @@ export default function useSupportInbox() {
     setPage,
     setLimit,
     chatItems,
+    typeCounts,
     setSearch,
     setTypeFilter,
     setStatusFilter,

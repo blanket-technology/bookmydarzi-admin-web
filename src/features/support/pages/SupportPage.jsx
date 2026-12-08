@@ -27,6 +27,7 @@ export default function SupportPage() {
     setPage,
     setLimit,
     chatItems,
+    typeCounts,
     setSearch,
     setTypeFilter,
     setStatusFilter,
@@ -37,6 +38,12 @@ export default function SupportPage() {
     handleResolveChat,
   } = useSupportInbox();
 
+  const TYPE_TABS = [
+    { key: "", label: "All", count: typeCounts.all },
+    { key: "chat", label: "User Chats", count: typeCounts.chat },
+    { key: "ticket", label: "Support Tickets", count: typeCounts.ticket },
+  ];
+
   return (
     <>
       {viewingTicketId && (
@@ -44,6 +51,7 @@ export default function SupportPage() {
           ticketId={viewingTicketId}
           onClose={() => setViewingTicketId(null)}
           onStatusChanged={updateTicketStatus}
+          fullSize
         />
       )}
 
@@ -85,15 +93,6 @@ export default function SupportPage() {
                 <option value="in_progress">In Progress</option>
                 <option value="resolved">Resolved</option>
               </select>
-              <select
-                value={typeFilter}
-                onChange={(e) => setTypeFilter(e.target.value)}
-                className="px-2.5 py-1.5 rounded-lg text-gray-800 text-xs outline-none bg-white font-semibold"
-              >
-                <option value="">All Types</option>
-                <option value="ticket">Tickets</option>
-                <option value="chat">Chats</option>
-              </select>
               <button onClick={fetchInbox} className="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
                 <RefreshCw size={13} /> Refresh
               </button>
@@ -106,6 +105,35 @@ export default function SupportPage() {
             <AlertCircle size={16} /> {error}
           </div>
         )}
+
+        {/* Explicit Chats/Tickets tabs - previously this was a plain "All
+            Types" dropdown, which read as a minor filter rather than the
+            clear separation admins asked for (reported bug: "User Chats
+            and Support Tickets Are Mixed Together" - they're both still
+            one table underneath, but switching tabs now visibly empties
+            the table down to just that type, with its own count). */}
+        <div className="flex items-center gap-1.5 mb-4 bg-white rounded-xl border border-gray-100 p-1.5 w-fit">
+          {TYPE_TABS.map((tab) => (
+            <button
+              key={tab.key || "all"}
+              onClick={() => setTypeFilter(tab.key)}
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                typeFilter === tab.key
+                  ? "bg-brand text-white"
+                  : "text-gray-500 hover:bg-gray-50"
+              }`}
+            >
+              {tab.label}
+              <span
+                className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                  typeFilter === tab.key ? "bg-white/20" : "bg-gray-100 text-gray-500"
+                }`}
+              >
+                {tab.count}
+              </span>
+            </button>
+          ))}
+        </div>
 
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
           {loading ? (
