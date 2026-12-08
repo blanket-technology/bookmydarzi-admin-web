@@ -1,8 +1,22 @@
 import api from "../../../services/api.js";
 import { triggerCsvDownload } from "../../../utils/csvDownload.js";
+import { getStoredUser } from "../../../store/authStore.jsx";
+import { ROLES } from "../../../constants/permissions.js";
 
 export async function getOrders(params) {
-  const response = await api.get("/admin/orders", { params });
+  // Bug fix: this always called /admin/orders, which returns every order
+  // platform-wide with no caller-side scoping - its employee_id filter is
+  // optional and was never passed here, so an employee ("Bridge") account
+  // saw every customer's payment detail instead of just their own assigned
+  // orders, despite PAYMENT_SCOPE.employee being documented as "assigned"
+  // in constants/permissions.js. /employee/orders already has correct
+  // scoping built in server-side; its response has no total_amount/
+  // payment_status_counts (those are /admin/orders-only fleet-wide
+  // aggregates with no meaning for one employee's own small order set),
+  // so the caller must not assume they're present.
+  const role = (getStoredUser()?.Role || "").toLowerCase();
+  const endpoint = role === ROLES.EMPLOYEE ? "/employee/orders" : "/admin/orders";
+  const response = await api.get(endpoint, { params });
   return response.data;
 }
 

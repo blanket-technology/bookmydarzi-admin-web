@@ -3,6 +3,8 @@ import { extractErrorMessage } from "../../../utils/formatters.js";
 import { DEFAULT_LIMIT, DEFAULT_PAGE } from "../constants/paymentConstants.js";
 import { buildOrderListParams } from "../utils/paymentUtils.js";
 import * as paymentService from "../services/paymentService.js";
+import { getStoredUser } from "../../../store/authStore.jsx";
+import { ROLES } from "../../../constants/permissions.js";
 
 export const usePaymentStore = create((set, get) => ({
   orders: [],
@@ -27,7 +29,8 @@ export const usePaymentStore = create((set, get) => ({
     const { page, limit, filterStatus, debouncedSearch } = get();
     set({ loading: true, error: "" });
     try {
-      const params = buildOrderListParams({ page, limit, filterStatus, debouncedSearch });
+      const isEmployee = (getStoredUser()?.Role || "").toLowerCase() === ROLES.EMPLOYEE;
+      const params = buildOrderListParams({ page, limit, filterStatus, debouncedSearch, isEmployee });
       const data = await paymentService.getOrders(params);
       set({
         orders: data.orders || [],

@@ -78,6 +78,7 @@ export default function useOrderList() {
     page,
     limit,
     isTailor,
+    isEmployee,
     filterStatus,
     debouncedSearch,
     filterPayment,

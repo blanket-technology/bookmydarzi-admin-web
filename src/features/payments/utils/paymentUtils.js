@@ -32,7 +32,15 @@ export function calculateRefundableAmount(payment, refunds) {
   return Math.max(0, paid - alreadyRefunded);
 }
 
-export function buildOrderListParams({ page, limit, filterStatus, debouncedSearch }) {
+export function buildOrderListParams({ page, limit, filterStatus, debouncedSearch, isEmployee }) {
+  // GET /employee/orders has no payment_status filter param (it isn't
+  // /admin/orders) - FastAPI silently ignores an unrecognized query param
+  // rather than erroring, but the filterStatus dropdown would otherwise
+  // look like it's doing something for an employee user when it's a
+  // complete no-op server-side.
+  if (isEmployee) {
+    return { page, limit, search: debouncedSearch || undefined };
+  }
   return {
     page,
     limit,

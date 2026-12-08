@@ -119,8 +119,20 @@ export async function refreshOrderFromList(order) {
 }
 
 export function resolveOrdersEndpoint() {
-  const isTailor = (getStoredUser()?.Role || "").toLowerCase() === ROLES.TAILOR;
-  return isTailor ? "/orders/my-orders" : "/admin/orders";
+  const role = (getStoredUser()?.Role || "").toLowerCase();
+  if (role === ROLES.TAILOR) return "/orders/my-orders";
+  // Bug fix: employee ("Bridge") accounts were always sent to /admin/orders,
+  // which returns every order platform-wide with no caller-side scoping -
+  // /admin/orders' employee_id filter is optional and this page never
+  // passed it, so a Bridge/employee login saw every customer's order
+  // (and, via the same unscoped pattern on the Payments page, every
+  // customer's payment detail) rather than just their own assigned queue.
+  // GET /employee/orders already has the correct scoping built in
+  // server-side (employee_order_service.list_employee_orders ->
+  // employee_visible_orders_query) - same pattern as the tailor branch
+  // above, just for the employee role.
+  if (role === ROLES.EMPLOYEE) return "/employee/orders";
+  return "/admin/orders";
 }
 
 export function isTailorRole() {

@@ -25,7 +25,7 @@ export default function useTailorList() {
   const setFilters = useTailorListStore((s) => s.setFilters);
   const setPage = useTailorListStore((s) => s.setPage);
   const setLimit = useTailorListStore((s) => s.setLimit);
-  const setShowForm = useTailorListStore((s) => s.showForm);
+  const setShowForm = useTailorListStore((s) => s.setShowForm);
   const setShowFilter = useTailorListStore((s) => s.setShowFilter);
   const setOpenFilter = useTailorListStore((s) => s.setOpenFilter);
   const setWorkloadOpen = useTailorListStore((s) => s.setWorkloadOpen);

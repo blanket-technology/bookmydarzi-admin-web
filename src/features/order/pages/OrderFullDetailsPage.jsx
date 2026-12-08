@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, Fragment } from "react";
+import { useState, useEffect, useCallback, useRef, Fragment } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -422,6 +422,19 @@ export default function OrderFullDetailsPage() {
   const [loadingOrder, setLoadingOrder] = useState(false);
   const [loadOrderError, setLoadOrderError] = useState("");
 
+  // Bug fix: the live-WS listener below and refresh()/runAction() further
+  // down both independently GET /orders/:id and unconditionally
+  // setOrder(res.data) on resolution, with no ordering guard. If a WS
+  // event (e.g. an unrelated earlier change to this order) triggers a
+  // background refetch right as an admin submits a workflow action, two
+  // concurrent GETs race - whichever resolves SECOND wins regardless of
+  // which was issued first, so a slower, stale WS-triggered fetch could
+  // overwrite the action's own fresh result and show the admin a
+  // contradicted, pre-action screen. orderFetchSeqRef is bumped on every
+  // fetch kicked off from this component; a response is only applied if
+  // its own sequence number is still the latest issued.
+  const orderFetchSeqRef = useRef(0);
+
   // location.state.order is an optional prefetch seed (e.g. the row the
   // admin just clicked) - it's only ever used to paint something instantly
   // while a real fetch is in flight, NEVER as a substitute for one. The seed
@@ -471,9 +484,14 @@ export default function OrderFullDetailsPage() {
     const onLiveEvent = (e) => {
       const eventOrderId = e?.detail?.order_id ?? e?.detail?.data?.order_id;
       if (eventOrderId != null && String(eventOrderId) !== String(orderId)) return;
+      const seq = ++orderFetchSeqRef.current;
       api.get(`/orders/${orderId}`)
         .then((res) => {
-          if (res.data) setOrder(res.data);
+          // A newer fetch (another WS event, or refresh()/runAction() after
+          // a submitted action) was issued after this one - that response
+          // is the authoritative one; applying this older, slower response
+          // now would overwrite it with stale data.
+          if (res.data && orderFetchSeqRef.current === seq) setOrder(res.data);
         })
         .catch(() => {
           // Silent - the next live event or a manual reload will retry.
@@ -653,7 +671,14 @@ export default function OrderFullDetailsPage() {
     try {
       const formData = new FormData();
       formData.append("photo", file);
-      formData.append("stage", order.Status || "in_progress");
+      // Bug fix: every other read of order.Status in this file lowercases
+      // it first (see `status` below and the upload button's own gating
+      // check) - this was the one place sending it raw. If the API ever
+      // returns a non-lowercase Status, the upload button's visibility
+      // gate (lowercased) and the actual submitted stage value could
+      // disagree, risking a 422 the backend's lowercase stage enum
+      // rejects with no clear reason shown to the tailor.
+      formData.append("stage", (order.Status || "in_progress").toLowerCase());
       await api.post(`/orders/${order.Id}/photos`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
@@ -686,12 +711,15 @@ export default function OrderFullDetailsPage() {
 
   const refresh = async () => {
     if (!order?.Id) return true;
+    const seq = ++orderFetchSeqRef.current;
     try {
       // Refresh THIS order via the single-order endpoint (same one the page
       // loads with, line ~132) - not GET /admin/orders?search= which fetched a
       // whole list just to find one record.
       const res = await api.get(`/orders/${order.Id}`);
-      if (res.data) setOrder(res.data);
+      // Same ordering guard as the live-WS listener above - don't let a
+      // slower, now-superseded request overwrite a newer one's result.
+      if (res.data && orderFetchSeqRef.current === seq) setOrder(res.data);
       return true;
     } catch {
       // best-effort refresh; keep showing the last-known order state, but

@@ -662,17 +662,32 @@ export function getOrderActions(role, order, payment) {
  * retries "Schedule Pickup" without needing to re-pick an employee.
  */
 export async function runOrderAction(api, action, order, input = {}) {
+  let employeeAssigned = false;
   if (input.pickup_employee_id) {
     await api.patch(`/admin/orders/${order.Id}/assign-pickup-employee`, {
       employee_id: Number(input.pickup_employee_id),
     });
+    employeeAssigned = true;
   }
   const url = typeof action.endpoint === "function" ? action.endpoint(order) : action.endpoint;
   const body = action.bodyFromInput ? action.bodyFromInput(input) : action.body || {};
   const method = action.method || "patch";
-  if (method === "post") return api.post(url, body);
-  if (method === "delete") return api.delete(url);
-  return api.patch(url, body);
+  try {
+    if (method === "post") return await api.post(url, body);
+    if (method === "delete") return await api.delete(url);
+    return await api.patch(url, body);
+  } catch (err) {
+    // Bug fix: assign-pickup-employee and the action's own endpoint are
+    // two independent, sequential calls (see comment above) - if the
+    // first succeeds but this second one fails, the Bridge employee is
+    // now genuinely assigned to the order with no rollback, but the
+    // caller's generic "Action failed" toast previously gave zero
+    // indication that partial state mutation happened. Tag the error so
+    // runAction's catch block (OrderFullDetailsPage.jsx) can show an
+    // accurate message instead of a misleadingly-total failure.
+    if (employeeAssigned) err.partialFailure = "employee_assigned";
+    throw err;
+  }
 }
 
 export function displayStatus(status) {
