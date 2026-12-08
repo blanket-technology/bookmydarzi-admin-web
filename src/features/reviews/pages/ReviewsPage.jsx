@@ -75,6 +75,15 @@ export default function ReviewsPage() {
         </div>
       )}
 
+      {/* Only the unhide button's failure needs surfacing here - hide and
+          delete already show actionError inside their own modal (which
+          now correctly stays open on failure instead of closing). */}
+      {actionError && !hideTarget && !deleteTarget && (
+        <div className="flex items-center gap-2 bg-rose-50 text-rose-700 border border-rose-100 rounded-xl px-4 py-3 mb-4 text-sm">
+          <AlertTriangle size={16} /> {actionError}
+        </div>
+      )}
+
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
         {loading ? (
           <LoadingState />
@@ -122,7 +131,7 @@ export default function ReviewsPage() {
                       <div className="flex items-center justify-end gap-1.5">
                         {r.is_hidden ? (
                           <button
-                            onClick={() => unhide(r.id)}
+                            onClick={() => unhide(r.id).catch(() => {})}
                             disabled={actionLoading}
                             className="p-1.5 text-emerald-600 bg-emerald-50 border border-emerald-100 rounded-lg hover:bg-emerald-100 disabled:opacity-50"
                             title="Unhide review"
@@ -180,8 +189,20 @@ export default function ReviewsPage() {
           review={hideTarget}
           onClose={() => setHideTarget(null)}
           onConfirm={async (reason) => {
-            await hide(hideTarget.id, reason);
-            setHideTarget(null);
+            // Previously hide() swallowed its own error, so this line ran
+            // (and the modal closed) whether or not the call actually
+            // succeeded - a failed hide looked identical to a successful
+            // one. hide() now rethrows on failure; HideReviewModal calls
+            // onConfirm fire-and-forget (no .catch of its own), so this
+            // catches it here to avoid an unhandled rejection while still
+            // leaving the modal open (actionError is already visible via
+            // the `error` prop below).
+            try {
+              await hide(hideTarget.id, reason);
+              setHideTarget(null);
+            } catch {
+              // actionError already set by hide(); modal stays open.
+            }
           }}
           loading={actionLoading}
           error={actionError}
@@ -193,13 +214,24 @@ export default function ReviewsPage() {
           open
           icon={Trash2}
           title="Delete review permanently"
-          description={`This cannot be undone. "${deleteTarget.comment || ""}" by ${deleteTarget.customer_name || "this customer"} will be permanently removed.`}
+          description={
+            actionError ||
+            `This cannot be undone. "${deleteTarget.comment || ""}" by ${deleteTarget.customer_name || "this customer"} will be permanently removed.`
+          }
           confirmLabel={actionLoading ? "Deleting…" : "Delete"}
           cancelLabel="Cancel"
           tone="danger"
           onConfirm={async () => {
-            await remove(deleteTarget.id);
-            setDeleteTarget(null);
+            // Same fix as the hide-modal above: remove() now rethrows on
+            // failure, ConfirmModal calls onConfirm fire-and-forget, so
+            // catch here to avoid an unhandled rejection and keep the
+            // modal open on a failed delete instead of closing anyway.
+            try {
+              await remove(deleteTarget.id);
+              setDeleteTarget(null);
+            } catch {
+              // actionError already set by remove(); modal stays open.
+            }
           }}
           onCancel={() => setDeleteTarget(null)}
         />

@@ -1,8 +1,9 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import ProtectedRoute from "../../components/ProtectedRoute.jsx";
 import Layout from "../../components/layout/Layout.jsx";
 import Captcha from "../../components/common/Captcha.jsx";
+import NotFoundPage from "../../components/common/NotFoundPage.jsx";
 
 import { AdminLoginPage } from "../../features/auth/index.js";
 import { DashboardPage } from "../../features/dashboard/index.js";
@@ -86,8 +87,10 @@ export default function AppRouter() {
             <Route path="/reviews" element={<ReviewsPage />} />
             <Route path="/service-areas" element={<ServiceAreasPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

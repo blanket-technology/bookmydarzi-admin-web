@@ -32,6 +32,7 @@ import { notifyError } from "../../../services/dialogService";
 import { isValidGstin, normalizeGstin } from "../../../utils/gstin";
 import CancelOrderItemModal from "../components/CancelOrderItemModal.jsx";
 import CancelOrderModal from "../components/CancelOrderModal.jsx";
+import SearchableSelect from "../../../components/common/SearchableSelect.jsx";
 import { cancelOrder as cancelOrderRequest, cancelOrderItem as cancelOrderItemRequest } from "../services/orderService.js";
 import { STATUS_THEME, DEFAULT_THEME } from "../constants/orderConstants.js";
 import {
@@ -1870,24 +1871,16 @@ export default function OrderFullDetailsPage() {
               )}
               {!isTailor && TAILOR_ASSIGNABLE_STATUSES.has(status) && (
                 <div className="mt-4 flex flex-col gap-2">
-                  <select
+                  <SearchableSelect
                     value={selectedTailorId}
-                    onChange={(e) => setSelectedTailorId(e.target.value)}
-                    onFocus={loadTailors}
-                    onMouseDown={loadTailors}
-                    className="border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-teal-400 bg-gray-50 focus:bg-white transition-colors"
-                  >
-                    <option value="">
-                      {tailorsLoaded ? "Select Tailor…" : "Select Tailor… (tap to load)"}
-                    </option>
-                    {tailors
+                    onChange={setSelectedTailorId}
+                    onOpen={loadTailors}
+                    loading={!tailorsLoaded}
+                    placeholder="Select Tailor…"
+                    options={tailors
                       .filter((t) => t.is_available)
-                      .map((t) => (
-                        <option key={t.tailor_id} value={t.tailor_id}>
-                          {t.full_name} (#{t.tailor_id})
-                        </option>
-                      ))}
-                  </select>
+                      .map((t) => ({ value: String(t.tailor_id), label: `${t.full_name} (#${t.tailor_id})` }))}
+                  />
                   {tailorsLoaded && tailors.length > 0 && tailors.every((t) => !t.is_available) && (
                     <span className="text-xs text-amber-600">
                       All tailors are currently busy - none are available for manual assignment.
@@ -2053,109 +2046,52 @@ export default function OrderFullDetailsPage() {
               {pendingAction.requiresInput?.includes("tailor_id") && (
                 <div>
                   <label className="text-xs font-semibold text-gray-500 block mb-1">Tailor</label>
-                  <select
-                    className="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-teal-400"
-                    onChange={(e) => setActionInput((p) => ({ ...p, tailor_id: e.target.value }))}
-                  >
-                    <option value="">Select Tailor…</option>
-                    {tailors.map((t) => (
-                      <option key={t.tailor_id} value={t.tailor_id}>{t.full_name} (#{t.tailor_id})</option>
-                    ))}
-                  </select>
+                  <SearchableSelect
+                    value={actionInput.tailor_id ?? ""}
+                    onChange={(v) => setActionInput((p) => ({ ...p, tailor_id: v }))}
+                    onOpen={loadTailors}
+                    loading={!tailorsLoaded}
+                    placeholder="Select Tailor…"
+                    options={tailors.map((t) => ({ value: String(t.tailor_id), label: `${t.full_name} (#${t.tailor_id})` }))}
+                  />
                 </div>
               )}
-              {pendingAction.requiresInput?.includes("pickup_employee_id") && (
-                <div>
-                  <label className="text-xs font-semibold text-gray-500 block mb-1">Bridge Employee (Pickup)</label>
-                  <select
-                    className="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-teal-400"
-                    onChange={(e) => setActionInput((p) => ({ ...p, pickup_employee_id: e.target.value }))}
-                  >
-                    <option value="">
-                      {bridgeEmployeesLoaded ? "Select Bridge Employee…" : "Select Bridge Employee… (tap to load)"}
-                    </option>
-                    {bridgeEmployees.map((e) => (
-                      <option key={e.employee_id} value={e.employee_id} disabled={!e.is_online}>
-                        {e.full_name || `Employee #${e.employee_id}`} (#{e.employee_id}){e.is_online ? "" : " - offline, cannot assign"}
-                      </option>
-                    ))}
-                  </select>
-                  {bridgeEmployeesError && (
-                    <span className="block mt-1 text-xs text-red-600">{bridgeEmployeesError}</span>
-                  )}
-                  {bridgeEmployeesLoaded && bridgeEmployees.length === 0 && (
-                    <span className="block mt-1 text-xs text-amber-600">
-                      No active Bridge/employee accounts found - create one under Bridge before assigning.
-                    </span>
-                  )}
-                  {bridgeEmployeesLoaded && bridgeEmployees.length > 0 && bridgeEmployees.every((e) => !e.is_online) && (
-                    <span className="block mt-1 text-xs text-amber-600">
-                      No Bridge employees are currently online - assignment is blocked until someone comes online.
-                    </span>
-                  )}
-                </div>
-              )}
-              {pendingAction.requiresInput?.includes("delivery_employee_id") && (
-                <div>
-                  <label className="text-xs font-semibold text-gray-500 block mb-1">Bridge Employee (Delivery)</label>
-                  <select
-                    className="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-teal-400"
-                    onChange={(e) => setActionInput((p) => ({ ...p, delivery_employee_id: e.target.value }))}
-                  >
-                    <option value="">
-                      {bridgeEmployeesLoaded ? "Select Bridge Employee…" : "Select Bridge Employee… (tap to load)"}
-                    </option>
-                    {bridgeEmployees.map((e) => (
-                      <option key={e.employee_id} value={e.employee_id} disabled={!e.is_online}>
-                        {e.full_name || `Employee #${e.employee_id}`} (#{e.employee_id}){e.is_online ? "" : " - offline, cannot assign"}
-                      </option>
-                    ))}
-                  </select>
-                  {bridgeEmployeesError && (
-                    <span className="block mt-1 text-xs text-red-600">{bridgeEmployeesError}</span>
-                  )}
-                  {bridgeEmployeesLoaded && bridgeEmployees.length === 0 && (
-                    <span className="block mt-1 text-xs text-amber-600">
-                      No active Bridge/employee accounts found - create one under Bridge before assigning.
-                    </span>
-                  )}
-                  {bridgeEmployeesLoaded && bridgeEmployees.length > 0 && bridgeEmployees.every((e) => !e.is_online) && (
-                    <span className="block mt-1 text-xs text-amber-600">
-                      No Bridge employees are currently online - assignment is blocked until someone comes online.
-                    </span>
-                  )}
-                </div>
-              )}
-              {pendingAction.requiresInput?.includes("return_employee_id") && (
-                <div>
-                  <label className="text-xs font-semibold text-gray-500 block mb-1">Bridge Employee (Return)</label>
-                  <select
-                    className="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-teal-400"
-                    onChange={(e) => setActionInput((p) => ({ ...p, return_employee_id: e.target.value }))}
-                  >
-                    <option value="">
-                      {bridgeEmployeesLoaded ? "Select Bridge Employee…" : "Select Bridge Employee… (tap to load)"}
-                    </option>
-                    {bridgeEmployees.map((e) => (
-                      <option key={e.employee_id} value={e.employee_id} disabled={!e.is_online}>
-                        {e.full_name || `Employee #${e.employee_id}`} (#{e.employee_id}){e.is_online ? "" : " - offline, cannot assign"}
-                      </option>
-                    ))}
-                  </select>
-                  {bridgeEmployeesError && (
-                    <span className="block mt-1 text-xs text-red-600">{bridgeEmployeesError}</span>
-                  )}
-                  {bridgeEmployeesLoaded && bridgeEmployees.length === 0 && (
-                    <span className="block mt-1 text-xs text-amber-600">
-                      No active Bridge/employee accounts found - create one under Bridge before assigning.
-                    </span>
-                  )}
-                  {bridgeEmployeesLoaded && bridgeEmployees.length > 0 && bridgeEmployees.every((e) => !e.is_online) && (
-                    <span className="block mt-1 text-xs text-amber-600">
-                      No Bridge employees are currently online - assignment is blocked until someone comes online.
-                    </span>
-                  )}
-                </div>
+              {[
+                { field: "pickup_employee_id", label: "Bridge Employee (Pickup)" },
+                { field: "delivery_employee_id", label: "Bridge Employee (Delivery)" },
+                { field: "return_employee_id", label: "Bridge Employee (Return)" },
+              ].map(
+                ({ field, label }) =>
+                  pendingAction.requiresInput?.includes(field) && (
+                    <div key={field}>
+                      <label className="text-xs font-semibold text-gray-500 block mb-1">{label}</label>
+                      <SearchableSelect
+                        value={actionInput[field] ?? ""}
+                        onChange={(v) => setActionInput((p) => ({ ...p, [field]: v }))}
+                        onOpen={loadBridgeEmployees}
+                        loading={!bridgeEmployeesLoaded}
+                        placeholder="Select Bridge Employee…"
+                        options={bridgeEmployees.map((e) => ({
+                          value: String(e.employee_id),
+                          label: `${e.full_name || `Employee #${e.employee_id}`} (#${e.employee_id})${e.is_online ? "" : " - offline, cannot assign"}`,
+                          disabled: !e.is_online,
+                        }))}
+                      />
+                      {bridgeEmployeesError && (
+                        <span className="block mt-1 text-xs text-red-600">{bridgeEmployeesError}</span>
+                      )}
+                      {bridgeEmployeesLoaded && bridgeEmployees.length === 0 && (
+                        <span className="block mt-1 text-xs text-amber-600">
+                          No active Bridge/employee accounts found - create one under Bridge before assigning.
+                        </span>
+                      )}
+                      {bridgeEmployeesLoaded && bridgeEmployees.length > 0 && bridgeEmployees.every((e) => !e.is_online) && (
+                        <span className="block mt-1 text-xs text-amber-600">
+                          No Bridge employees are currently online - assignment is blocked until someone comes online.
+                        </span>
+                      )}
+                    </div>
+                  ),
               )}
               {pendingAction.requiresInput?.includes("method") && (
                 <div>

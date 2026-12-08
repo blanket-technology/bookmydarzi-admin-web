@@ -3,6 +3,7 @@ import { AlertCircle } from "lucide-react";
 import FormModal, { Field, FORM_INPUT_CLASS as inp } from "../../../components/common/FormModal.jsx";
 import LoadingState from "../../../components/common/LoadingState.jsx";
 import { extractErrorMessage } from "../../../utils/formatters.js";
+import { confirmDialog } from "../../../services/dialogService.js";
 import { STATUS_BADGE } from "../constants/paymentConstants.js";
 import {
   buildRefundPayload,
@@ -102,6 +103,29 @@ export default function RefundModal({ orderId, onClose, onDone }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!pmtId || !canRefund) { onClose(); return; }
+
+    // "max" on the number input is only an HTML hint, not an enforced
+    // bound - without this check, a typed-in value above the refundable
+    // balance reached the backend and relied entirely on it to reject,
+    // with no client-side feedback telling the admin why.
+    const parsedAmount = amount.trim() === "" ? refundable : parseFloat(amount);
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0 || parsedAmount > refundable) {
+      setSubmitError(`Enter an amount between ₹0.01 and ₹${refundable.toFixed(2)}.`);
+      return;
+    }
+
+    // Issuing a refund moves real money and cannot be undone from this
+    // screen - the same confirmation every other destructive action in
+    // the app already gets (see useOffers.handleDelete,
+    // useSupportInbox.handleResolveChat), which this one was missing
+    // despite being the highest-stakes action in the Payments feature.
+    if (!(await confirmDialog({
+      title: "Issue this refund?",
+      description: `₹${parsedAmount.toFixed(2)} will be refunded to the customer. This cannot be undone from here.`,
+      confirmLabel: "Yes, Refund",
+      tone: "danger",
+    }))) return;
+
     setSubmitting(true);
     setSubmitError("");
     try {

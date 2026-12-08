@@ -36,6 +36,14 @@ export default function useReviews() {
     queryClient.invalidateQueries({ queryKey: ["admin-reviews"] });
   };
 
+  // All three re-throw after recording actionError - previously they
+  // swallowed the error entirely, so ReviewsPage's `await hide(...);
+  // setHideTarget(null)` always ran the close-modal line regardless of
+  // whether the call actually succeeded, making a failed hide/unhide/
+  // delete look identical to a successful one (the modal just closed,
+  // and actionError was set on a component that had already unmounted
+  // its own message area). Callers now see the rejection and can choose
+  // to keep the modal open instead.
   const hide = async (reviewId, reason) => {
     setActionLoading(true);
     setActionError("");
@@ -44,6 +52,7 @@ export default function useReviews() {
       invalidate();
     } catch (err) {
       setActionError(extractErrorMessage(err, "Failed to hide review."));
+      throw err;
     } finally {
       setActionLoading(false);
     }
@@ -57,6 +66,7 @@ export default function useReviews() {
       invalidate();
     } catch (err) {
       setActionError(extractErrorMessage(err, "Failed to unhide review."));
+      throw err;
     } finally {
       setActionLoading(false);
     }
@@ -70,6 +80,7 @@ export default function useReviews() {
       invalidate();
     } catch (err) {
       setActionError(extractErrorMessage(err, "Failed to delete review."));
+      throw err;
     } finally {
       setActionLoading(false);
     }

@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import FormModal, { Field, FORM_INPUT_CLASS as inp } from "../../../components/common/FormModal.jsx";
 import LoadingState from "../../../components/common/LoadingState.jsx";
 import { extractErrorMessage } from "../../../utils/formatters.js";
-import { STATUS_BADGE, OVERRIDE_STATUSES } from "../constants/paymentConstants.js";
+import { confirmDialog } from "../../../services/dialogService.js";
+import { STATUS_BADGE, OVERRIDE_STATUSES, paymentStatusLabel } from "../constants/paymentConstants.js";
 import { buildStatusOverridePayload, getPaymentId } from "../utils/paymentUtils.js";
 import * as paymentService from "../services/paymentService.js";
 
@@ -39,6 +40,19 @@ export default function StatusOverrideModal({ orderId, onClose, onDone }) {
     e.preventDefault();
     if (fetchError) { onClose(); return; }
     if (!pmtId) return;
+
+    // Can mark an unpaid order "paid" or an already-paid one "failed" with
+    // no gateway event behind it - the same no-undo, real-money class of
+    // action as issuing a refund, so it gets the same confirmation step
+    // (previously this was the one action in the Payments feature with
+    // zero confirmation despite being the most dangerous).
+    if (!(await confirmDialog({
+      title: "Override payment status?",
+      description: `Status will be manually set to "${paymentStatusLabel(status)}". This bypasses the real payment gateway and cannot be undone from here.`,
+      confirmLabel: "Yes, Override",
+      tone: "danger",
+    }))) return;
+
     setSubmitting(true);
     setSubmitError("");
     setForbidden(false);
@@ -107,7 +121,7 @@ export default function StatusOverrideModal({ orderId, onClose, onDone }) {
               required
             >
               {OVERRIDE_STATUSES.map((s) => (
-                <option key={s} value={s}>{s}</option>
+                <option key={s} value={s}>{paymentStatusLabel(s)}</option>
               ))}
             </select>
           </Field>

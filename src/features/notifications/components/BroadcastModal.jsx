@@ -1,6 +1,7 @@
 import { useState } from "react";
 import FormModal, { Field, FORM_INPUT_CLASS as inp } from "../../../components/common/FormModal.jsx";
 import { extractErrorMessage } from "../../../utils/formatters.js";
+import { confirmDialog } from "../../../services/dialogService.js";
 import { BROADCAST_TYPES, TARGET_ROLES } from "../constants/notificationConstants.js";
 import { typeLabel } from "../utils/notificationUtils.js";
 import { sendBroadcast } from "../services/notificationService.js";
@@ -12,6 +13,18 @@ export default function BroadcastModal({ onClose, onSent }) {
 
   const submit = async (e) => {
     e.preventDefault();
+    // This can reach every customer/tailor/employee/admin on the
+    // platform in one click, with no way to unsend - the highest
+    // blast-radius action in the app, so it gets the one confirmation
+    // step that previously only lower-stakes deletes had.
+    const targetLabel = TARGET_ROLES.find((r) => r.value === form.target_role)?.label ?? form.target_role;
+    if (!(await confirmDialog({
+      title: `Send to ${targetLabel}?`,
+      description: `"${form.title}" will be sent immediately to ${targetLabel.toLowerCase()}. This cannot be undone.`,
+      confirmLabel: "Yes, Send",
+      tone: "danger",
+    }))) return;
+
     setSending(true);
     setError("");
     try {

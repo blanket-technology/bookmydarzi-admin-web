@@ -7,6 +7,8 @@ import { extractErrorMessage } from "../../../utils/formatters.js";
 import { useAdminAccessStore } from "../store/settingsStore.js";
 import { ConfirmModal } from "../../../components/common/EntityWorkspace";
 import LoadingState from "../../../components/common/LoadingState.jsx";
+import { confirmDialog } from "../../../services/dialogService.js";
+import { getStoredUser } from "../../../store/authStore.jsx";
 
 function AdminPicker({ onSelect }) {
   const admins = useAdminAccessStore((s) => s.admins);
@@ -131,7 +133,22 @@ function AdminPermissionEditor({ admin, onBack }) {
     return "none";
   };
 
+  const isSelf = String(admin.id) === String(getStoredUser()?.Id ?? "");
+
   const handleCellClick = async (screen, perm, state) => {
+    // Revoking/overriding your OWN permissions on this exact screen could
+    // lock you out of this exact editor with no in-app recovery path - the
+    // one dangerous action here that previously had less friction than the
+    // much lower-stakes "unlock account" button (which already confirms).
+    if (isSelf) {
+      const verb = state === "none" ? "grant yourself" : "change your own";
+      if (!(await confirmDialog({
+        title: "Change your own access?",
+        description: `You're about to ${verb} access to "${screen}" (${perm}) for your own account. If you revoke access you need, you may lock yourself out of this screen with no way to undo it from here.`,
+        confirmLabel: "Yes, Continue",
+        tone: "danger",
+      }))) return;
+    }
     try {
       if (state === "revoked" || state === "granted-override") {
         // Both already have an explicit per-account override row (a block,

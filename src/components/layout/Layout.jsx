@@ -26,6 +26,7 @@ import {
   ClipboardList,
   Star,
   Wallet,
+  Boxes,
 } from "lucide-react";
 import { LogoutPage } from "../../features/auth";
 import { adminWsService } from "../../services/adminWsService";
@@ -193,6 +194,7 @@ function Layout() {
     { name: "Pickups", path: "/pickups", icon: PackageCheck, module: MODULES.FLEET_TRACKING },
     { name: "Payments", path: "/payments", icon: CreditCard, module: MODULES.PAYMENTS },
     { name: "Catalog", path: "/catalog", icon: Grid, module: MODULES.CATALOG },
+    { name: "Inventory", path: "/inventory", icon: Boxes, module: MODULES.INVENTORY },
     { name: "Reporting", path: "/reporting", icon: BarChart2, module: MODULES.FINANCIAL_REPORTS },
     { name: "Offers & Coupons", path: "/offers", icon: Tag, module: MODULES.COUPONS },
     { name: "Leave Requests", path: "/leave-requests", icon: Calendar, module: MODULES.LEAVE_REQUESTS },
@@ -265,8 +267,14 @@ function Layout() {
             isMobileOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
+          {/* Always expanded here regardless of the desktop isCollapsed
+              state - the collapse toggle button only exists in the
+              desktop <aside> below, so a user who collapsed it on
+              desktop then opened this drawer on mobile had no way to
+              expand it back; a drawer-style mobile nav needs full
+              labels anyway, independent of the desktop preference. */}
           <SidebarContent
-          isCollapsed={isCollapsed}
+          isCollapsed={false}
           navItems={navItems}
           location={location}
           setIsMobileOpen={setIsMobileOpen}
