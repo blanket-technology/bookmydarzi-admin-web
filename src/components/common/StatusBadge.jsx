@@ -32,6 +32,15 @@ const COLORS = {
   in_progress:      "bg-blue-100 text-blue-700",
   resolved:         "bg-emerald-100 text-emerald-700",
   closed:           "bg-gray-100 text-gray-600",
+  // Chat sessions (chat-only statuses not shared with tickets above -
+  // "assigned"/"resolved"/"closed" already have colors from the mappings
+  // above/below). Previously only defined in chat/constants/chatConstants.js's
+  // own STATUS_COLOR, which nothing actually imports anymore (its one real
+  // consumer, SessionRow.jsx, is dead code) - every live chat status render
+  // goes through this shared StatusBadge via CHAT_STATUS_LABEL, which fell
+  // through to a generic gray for these two before this fix.
+  ai_handling:      "bg-purple-100 text-purple-700",
+  pending_human:    "bg-amber-100 text-amber-700",
   // Order statuses - full OrderStatus.ALL lifecycle (order_status.py) so
   // every real status gets its own colour instead of silently falling
   // back to flat gray. Grouped by stage so the colour progression itself

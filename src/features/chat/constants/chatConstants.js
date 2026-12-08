@@ -9,15 +9,6 @@ export const STATUS_LABEL = {
   closed: "Closed",
 };
 
-export const STATUS_COLOR = {
-  ai_handling: "bg-purple-100 text-purple-700",
-  open: "bg-blue-100 text-blue-700",
-  pending_human: "bg-amber-100 text-amber-700",
-  assigned: "bg-teal-100 text-teal-700",
-  resolved: "bg-green-100 text-green-700",
-  closed: "bg-gray-100 text-gray-500",
-};
-
 export const SENDER_LABELS = {
   customer: "Customer",
   agent: "Agent",
